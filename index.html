@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Side Hustle MatchMaker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 60px auto;
+      background: white;
+      padding: 35px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      color: #222;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    label {
+      font-weight: bold;
+      color: #333;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3730a3;
+    }
+
+    #result {
+      margin-top: 30px;
+      padding: 25px;
+      border-radius: 15px;
+      background: #eef2ff;
+      display: none;
+    }
+
+    #result h3 {
+      margin-top: 0;
+      color: #3730a3;
+      font-size: 26px;
+    }
+
+    ol {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #4f46e5;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .cta-button {
+      margin-top: 20px;
+      background: #10b981;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Side Hustle MatchMaker</h1>
+    <p class="subtitle">Find a realistic side hustle that fits your time, skills, and lifestyle.</p>
+
+    <label>How many hours per week do you have?</label>
+    <input id="hours" type="number" placeholder="Example: 5">
+
+    <label>What is your strongest skill?</label>
+    <select id="skills">
+      <option value="writing">Writing</option>
+      <option value="design">Design</option>
+      <option value="people">Working with people</option>
+      <option value="none">Not sure yet</option>
+    </select>
+
+    <label>Do you prefer online or local work?</label>
+    <select id="preference">
+      <option value="online">Online</option>
+      <option value="local">Local</option>
+    </select>
+
+    <button onclick="getResult()">Find My Side Hustle</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    async function getResult() {
+      const hours = Number(document.getElementById("hours").value);
+      const skills = document.getElementById("skills").value;
+      const preference = document.getElementById("preference").value;
+
+      const response = await fetch("/quiz", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ hours, skills, preference })
+      });
+
+      const data = await response.json();
+let link = "https://www.upwork.com";
+
+if (data.hustle === "Freelance Writing") {
+  link = "https://www.upwork.com";
+} else if (data.hustle === "Print-on-Demand") {
+  link = "https://www.printify.com";
+} else if (data.hustle === "Local Services") {
+  link = "https://www.facebook.com/marketplace";
+} else if (data.hustle === "Digital Products") {
+  link = "https://www.etsy.com";
+}
+      const resultBox = document.getElementById("result");
+      resultBox.style.display = "block";
+
+      resultBox.innerHTML = `
+        <span class="badge">Your Best Match</span>
+        <h3>${data.hustle}</h3>
+        <p><strong>Why it fits:</strong> ${data.reason}</p>
+        <h4>Your starter steps:</h4>
+        <ol>
+          ${data.steps.map(step => `<li>${step}</li>`).join("")}
+        </ol>
+
+     <a href="${link}" target="_blank">
+  <button class="cta-button">
+    Start This Hustle
+  </button>
+</a>
+      `;
+    }
+  </script>
+</body>
+</html>
